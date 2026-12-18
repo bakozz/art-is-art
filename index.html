@@ -1524,11 +1524,40 @@ const TRACKS = [["Art is art","3:33"],["Fracture","2:26"],["Frame It","3:09"],["
     $("npT").textContent = TRACKS[i][0] + (TRACKS[i][2] ? " (Bonus)" : "");
     $("mPlayer").hidden = false;
     try { if (typeof soundOn !== "undefined" && soundOn) setSound(false); } catch (e) {}
-    A.play().catch(() => {}); mark();
+    msMeta(i); A.play().catch(() => {}); mark();
   }
   function toggle() { if (cur < 0) { chain = true; play(order[0]); return; } A.paused ? A.play().catch(() => {}) : A.pause(); }
   function step(d) { if (cur < 0) return; const k = order.indexOf(cur); const n = order[(k + d + order.length) % order.length]; play(n); }
   A.addEventListener("play", mark); A.addEventListener("pause", mark);
+  // Dynamic Island, écran verrouillé, centre de contrôle, montre : vrai titre, MTH, l'album et la pochette
+  const MS = "mediaSession" in navigator && typeof MediaMetadata !== "undefined";
+  const abs = p => new URL(p, location.href).href;
+  function msMeta(i) {
+    if (!MS) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: TRACKS[i][0] + (TRACKS[i][2] ? " (Bonus)" : ""), artist: "MTH", album: "Art Is Art",
+        artwork: [{ src: abs("album/cover-s.jpg"), sizes: "300x300", type: "image/jpeg" }, { src: abs("album/cover.jpg"), sizes: "1200x1200", type: "image/jpeg" }]
+      });
+    } catch (e) {}
+  }
+  function msState() { if (!MS) return; try { navigator.mediaSession.playbackState = cur < 0 ? "none" : A.paused ? "paused" : "playing"; } catch (e) {} }
+  function msPos() { if (!MS || !A.duration || !isFinite(A.duration)) return; try { navigator.mediaSession.setPositionState({ duration: A.duration, playbackRate: A.playbackRate || 1, position: Math.min(A.currentTime, A.duration) }); } catch (e) {} }
+  if (MS) {
+    const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+    on("play", () => { if (cur < 0) toggle(); else A.play().catch(() => {}); });
+    on("pause", () => A.pause());
+    on("stop", () => { A.pause(); });
+    on("previoustrack", () => { if (cur >= 0 && A.currentTime > 3) { A.currentTime = 0; return; } chain = true; step(-1); });
+    on("nexttrack", () => { chain = true; step(1); });
+    on("seekto", d => { if (cur < 0 || !A.duration) return; A.currentTime = Math.max(0, Math.min(A.duration, d.seekTime)); msPos(); });
+    on("seekbackward", d => { A.currentTime = Math.max(0, A.currentTime - (d.seekOffset || 5)); msPos(); });
+    on("seekforward", d => { A.currentTime = Math.min(A.duration || 30, A.currentTime + (d.seekOffset || 5)); msPos(); });
+    A.addEventListener("play", () => { if (cur >= 0) msMeta(cur); msState(); msPos(); });
+    A.addEventListener("pause", msState);
+    A.addEventListener("loadedmetadata", msPos);
+    A.addEventListener("seeked", msPos);
+  }
   A.addEventListener("timeupdate", () => { const p = Math.min(1, A.currentTime / (A.duration || 30)); $("mFill").style.width = p * 100 + "%"; $("mCur").textContent = fmt(A.currentTime); $("mBar").setAttribute("aria-valuenow", Math.round(A.currentTime)); });
   A.addEventListener("ended", () => {
     const docked = document.body.classList.contains("mp-dock");
@@ -1556,7 +1585,7 @@ const TRACKS = [["Art is art","3:33"],["Fracture","2:26"],["Frame It","3:09"],["
   $("shNext").addEventListener("click", () => { closeSheet(); step(1); });
   $("mSheet").addEventListener("click", e => { if (e.target === e.currentTarget) closeSheet(); });
   function dock(on) { const was = document.body.classList.contains("mp-dock"); document.body.classList.toggle("mp-dock", on); if (was !== on && window.__relayout) requestAnimationFrame(() => window.__relayout()); }
-  function stopMusic() { A.pause(); cur = -1; chain = false; $("mPlayer").hidden = true; dock(false); mark(); }
+  function stopMusic() { A.pause(); cur = -1; chain = false; $("mPlayer").hidden = true; dock(false); mark(); if (MS) try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } catch (e) {} }
   function openMusic() { $("music").hidden = false; dock(false); if (cur >= 0) $("mPlayer").hidden = false; lockScroll(true); $("closeMusic").focus(); if (location.hash !== "#musique") history.replaceState(null, "", "#musique"); }
   function closeMusic() { $("music").hidden = true; closeSheet(); if (cur >= 0) { $("mPlayer").hidden = false; dock(true); } else $("mPlayer").hidden = true; lockScroll(false); if (location.hash === "#musique") history.replaceState(null, "", location.pathname + location.search); }
   $("openMusic").addEventListener("click", openMusic);
@@ -2466,7 +2495,8 @@ function goToStop(k, instant) {
   background: rgba(24,30,24,.97); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 24px 60px -20px rgba(0,0,0,.85); color: #fff; transition: opacity .4s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
 .inst.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .inst[hidden] { display: none !important; }
-.inst img { width: 52px; height: 52px; border-radius: 12px; display: block; }
+.inst .inst-ic { width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(180deg, #263428, #110d0b); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
+.inst .inst-ic img { width: 40px; height: auto; display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
 .inst b { display: block; font-size: 15px; }
 .inst p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.75); }
 .inst .acts { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
@@ -2490,7 +2520,7 @@ html.is-app .dlbtn { display: none !important; }
 @media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
 </style>
 <div class="inst" id="inst" hidden role="dialog" aria-labelledby="instT">
-  <img src="/icons/icon-192.png" alt="">
+  <span class="inst-ic" aria-hidden="true"><img src="logo.png" alt=""></span>
   <div><b id="instT"></b><p id="instP"></p></div>
   <div class="acts"><button type="button" id="instNo"></button><button type="button" class="go" id="instGo"></button></div>
 </div>
@@ -2581,6 +2611,10 @@ html.is-app .dlbtn { display: none !important; }
   html.is-app .tabbar button { position: relative; }
   /* les onglets du haut disparaissent ; les petits boutons (son, langue, fond) remontent à côté du logo */
   html.is-app header .hright { display: none !important; }
+  /* la barre du haut, devenue vide, ne doit plus capter les touches destinées aux boutons son / langue / fond */
+  html.is-app header, html.is-app header .bar { pointer-events: none; }
+  html.is-app header .logo { pointer-events: auto; }
+  html.is-app .soundm, html.is-app .langbtn, html.is-app .bgtoggle { z-index: 7; }
   html.is-app .soundm, html.is-app .langbtn, html.is-app .bgtoggle { top: calc(22px + env(safe-area-inset-top, 0px)) !important; }
   html.is-app .try3d { top: calc(68px + env(safe-area-inset-top, 0px)) !important; }
   /* tout ce qui était collé en bas passe au-dessus des onglets */
