@@ -2546,4 +2546,81 @@ body.mp-dock .inst { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 })();
 </script>
 
+<style>
+/* ---------- Application installée : onglets en bas, comme une vraie app ---------- */
+.tabbar { display: none; }
+@media (max-width: 900px) {
+  html.is-app { --tb: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  html.is-app .tabbar { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    height: var(--tb); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+    background: rgba(16,20,15,.96); border-top: 1px solid rgba(255,255,255,.12); box-shadow: 0 -12px 30px -14px rgba(0,0,0,.7); }
+  html.is-app .tabbar button { display: grid; place-items: center; align-content: center; gap: 4px; padding: 6px 0 0; border: 0; background: none; color: rgba(255,255,255,.55);
+    font: 600 10.5px/1 var(--f-body, system-ui); letter-spacing: .02em; -webkit-tap-highlight-color: transparent; transition: color .2s ease; min-width: 0; }
+  html.is-app .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  html.is-app .tabbar button[aria-current="page"] { color: #fff; }
+  html.is-app .tabbar button[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); stroke-width: 2.1; }
+  html.is-app .tabbar button[aria-current="page"]::before { content: ""; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: #cfe3c2; }
+  html.is-app .tabbar button { position: relative; }
+  /* les onglets du haut disparaissent ; les petits boutons (son, langue, fond) remontent à côté du logo */
+  html.is-app header .hright { display: none !important; }
+  html.is-app .soundm, html.is-app .langbtn, html.is-app .bgtoggle { top: calc(22px + env(safe-area-inset-top, 0px)) !important; }
+  html.is-app .try3d { top: calc(68px + env(safe-area-inset-top, 0px)) !important; }
+  /* tout ce qui était collé en bas passe au-dessus des onglets */
+  html.is-app #cards { bottom: calc(var(--tb) + 12px) !important; }
+  html.is-app body.mp-dock #cards { bottom: calc(var(--tb) + 88px) !important; }
+  html.is-app .mplayer { bottom: calc(var(--tb) + 8px) !important; }
+  html.is-app .music, html.is-app .index, html.is-app .thanks { bottom: var(--tb) !important; }
+  html.is-app .panel { bottom: var(--tb) !important; max-height: calc(100% - var(--tb) - 40px); }
+  html.is-app .msheet { padding-bottom: calc(var(--tb) + 12px) !important; }
+  html.is-app .inst { bottom: calc(var(--tb) + 10px) !important; }
+  html.is-app footer { padding-bottom: calc(var(--tb) + 24px) !important; }
+  html.is-app .music .mwrap { padding-bottom: 110px; }
+}
+</style>
+<nav class="tabbar" id="tabbar" aria-label="Navigation">
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+  <button type="button" data-tab="works"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Œuvres</span></button>
+  <button type="button" data-tab="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Musique</span></button>
+  <button type="button" data-tab="thanks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.2-9.2C1.6 7.4 3.8 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.2 0 5.4 2.9 4.2 6.3C19.5 15.4 12 20 12 20z"/></svg><span>Merci</span></button>
+  <button type="button" data-tab="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>Contact</span></button>
+</nav>
+<script>
+(function () {
+  const app = document.documentElement.classList.contains("is-app") || /[?&]tabs=1/.test(location.search);
+  if (!app) return;
+  document.documentElement.classList.add("is-app");
+  const bar = document.getElementById("tabbar"), $ = id => document.getElementById(id);
+  if (typeof LANG !== "undefined" && LANG === "en") {
+    const L = { home: "Home", works: "Works", music: "Music", thanks: "Thanks", contact: "Contact" };
+    bar.querySelectorAll("button").forEach(b => { b.querySelector("span").textContent = L[b.dataset.tab]; });
+  }
+  const isOpen = el => el && !el.hidden && getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none";
+  const overlays = [["music", "closeMusic"], ["index", "closeIndex"], ["thanks", "closeThanks"], ["panel", "close"]];
+  function closeAll(except) { overlays.forEach(([o, c]) => { if (o !== except && isOpen($(o)) && $(c)) $(c).click(); }); }
+  function current() {
+    if (isOpen($("music"))) return "music";
+    if (isOpen($("thanks"))) return "thanks";
+    if (isOpen($("index")) || isOpen($("panel"))) return "works";
+    const c = $("contact"); if (c && c.getBoundingClientRect().top < innerHeight * .55) return "contact";
+    return scrollY < innerHeight * .5 ? "home" : "works";
+  }
+  let last = "";
+  function sync() { const k = current(); if (k === last) return; last = k;
+    bar.querySelectorAll("button").forEach(b => b.dataset.tab === k ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); }
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.tab;
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
+    if (k === "home") { closeAll(); $("home").click(); }
+    else if (k === "works") { if (!isOpen($("index"))) { closeAll("index"); $("openIndex").click(); } }
+    else if (k === "music") { if (!isOpen($("music"))) { closeAll("music"); $("openMusic").click(); } }
+    else if (k === "thanks") { if (!isOpen($("thanks"))) { closeAll("thanks"); $("openThanks").click(); } }
+    else if (k === "contact") { closeAll(); $("goContact").click(); }
+    setTimeout(sync, 80); setTimeout(sync, 700);
+  });
+  addEventListener("scroll", sync, { passive: true });
+  setInterval(sync, 500); sync();
+})();
+</script>
+
 </body></html>
