@@ -1,5 +1,5 @@
 /* Art Is Art — fonctionnement en application : la page et les images restent en mémoire sur le téléphone. */
-const V = "aia-v2";
+const V = "aia-v3";
 const CORE = ["/", "/manifest.webmanifest", "/logo.png", "/icons/icon-192.png", "/album/cover-s.jpg", "/album/cover.jpg",
   "/rock.jpg", "/rock-bump.jpg", "/intro-poster.jpg", "/trees-0.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

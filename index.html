@@ -2474,6 +2474,16 @@ function goToStop(k, instant) {
 .inst button.go { background: #fff; color: #142014; border-color: #fff; }
 .inst svg { width: 15px; height: 15px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; }
 body.mp-dock .inst { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.dlbtn { position: fixed; z-index: 6; right: max(20px, env(safe-area-inset-right, 0px)); top: calc(178px + env(safe-area-inset-top, 0px)); display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 11px; font-size: 11px; }
+.dlbtn[hidden] { display: none !important; }
+.dlbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.dlbtn::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #cfe3c2; box-shadow: 0 0 0 0 rgba(207,227,194,.7); animation: dlping 2.4s ease-out infinite; display: block !important; }
+@keyframes dlping { 0% { box-shadow: 0 0 0 0 rgba(207,227,194,.7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(207,227,194,0); } }
+body:has(.dlbtn:not([hidden])) .try3d { top: calc(224px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 760px) { .dlbtn { top: calc(64px + env(safe-area-inset-top, 0px)); right: calc(max(12px, env(safe-area-inset-right, 0px)) + 132px); width: 36px; height: 36px; padding: 0; justify-content: center; } .dlbtn .lg { display: none; }
+  body:has(.dlbtn:not([hidden])) .try3d { top: calc(108px + env(safe-area-inset-top, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .dlbtn::after { animation: none; } }
+html.is-app .dlbtn { display: none !important; }
 .instlink { background: none; border: 0; padding: 0; margin-left: 6px; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .instlink[hidden] { display: none; }
 /* dans l'application installée : pas de barre du navigateur, on garde de l'air en haut */
@@ -2490,11 +2500,13 @@ body.mp-dock .inst { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
   const T = EN ? { t: "Install the Art Is Art app", go: "Install", no: "Later", ok: "Got it", link: "Install the app",
       android: "Full screen, an icon on your home screen, and it opens faster.",
       ios: "Tap Share <svg viewBox='0 0 24 24'><path d='M12 3v12M7 8l5-5 5 5M5 12v8h14v-8'/></svg> then “Add to Home Screen”.",
-      social: "Open this page in Safari or Chrome (••• menu → Open in browser), then add it to your home screen." }
+      social: "Open this page in Safari or Chrome (••• menu → Open in browser), then add it to your home screen.",
+      mac: "In Safari: File menu → “Add to Dock”.", other: "Open the site in Chrome or Edge, then click the install icon in the address bar.", dl: "Download the app" }
     : { t: "Installer l'app Art Is Art", go: "Installer", no: "Plus tard", ok: "Compris", link: "Installer l'app",
       android: "En plein écran, avec une icône sur ton écran d'accueil, et plus rapide à ouvrir.",
       ios: "Touche Partager <svg viewBox='0 0 24 24'><path d='M12 3v12M7 8l5-5 5 5M5 12v8h14v-8'/></svg> puis « Sur l'écran d'accueil ».",
-      social: "Ouvre cette page dans Safari ou Chrome (menu ••• → Ouvrir dans le navigateur), puis ajoute-la à ton écran d'accueil." };
+      social: "Ouvre cette page dans Safari ou Chrome (menu ••• → Ouvrir dans le navigateur), puis ajoute-la à ton écran d'accueil.",
+      mac: "Dans Safari : menu Fichier → « Ajouter au Dock ».", other: "Ouvre le site dans Chrome ou Edge, puis clique sur l'icône d'installation dans la barre d'adresse.", dl: "Télécharger l'app" };
   const ua = navigator.userAgent;
   const standalone = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -2517,7 +2529,7 @@ body.mp-dock .inst { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
   const mark = () => { try { localStorage.setItem("aia-install-seen", "1"); } catch (e) {} };
   function show(m) {
     mode = m;
-    document.getElementById("instP").innerHTML = m === "android" ? T.android : m === "ios" ? T.ios : T.social;
+    document.getElementById("instP").innerHTML = T[m] || T.social;
     go.textContent = m === "android" ? T.go : T.ok; no.hidden = m !== "android"; no.textContent = T.no;
     box.hidden = false; requestAnimationFrame(() => box.classList.add("on"));
   }
@@ -2527,12 +2539,18 @@ body.mp-dock .inst { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
     if (mode === "android" && deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; }
     hide();
   });
-  const pick = () => deferred ? "android" : ios ? (social ? "social" : "ios") : social ? "social" : null;
+  const safariMac = !ios && /Macintosh/.test(ua) && /Version\/[\d.]+.*Safari/.test(ua);
+  const pick = () => deferred ? "android" : ios ? (social ? "social" : "ios") : social ? "social" : safariMac ? "mac" : mobile ? null : "other";
+  const dl = document.createElement("button"); dl.type = "button"; dl.className = "pill dlbtn"; dl.id = "dlApp"; dl.hidden = true;
+  dl.setAttribute("aria-label", T.dl); dl.title = T.dl;
+  dl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span class="lg"></span>';
+  dl.querySelector(".lg").textContent = T.dl; document.body.appendChild(dl);
+  dl.addEventListener("click", () => { const m = pick(); if (m) show(m); });
   link.addEventListener("click", () => { const m = pick(); if (m) show(m); });
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!standalone) link.hidden = false; });
-  addEventListener("appinstalled", () => { link.hidden = true; hide(); });
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!standalone) { link.hidden = false; dl.hidden = false; } });
+  addEventListener("appinstalled", () => { link.hidden = true; dl.hidden = true; hide(); });
   if (standalone) return;
-  if (ios || social) link.hidden = false;
+  if (pick()) { link.hidden = false; dl.hidden = false; }
   // proposition automatique, une seule fois, sur téléphone, quand aucune autre fenêtre n'est ouverte
   if (!mobile || seen()) return;
   let tries = 0;
