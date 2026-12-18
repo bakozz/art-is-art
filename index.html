@@ -1,16 +1,25 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Art Is Art — l'univers artistique de MTH : œuvres numériques réalisées sur Procreate, et l'album Art Is Art.">
-<meta property="og:title" content="Art Is Art">
-<meta property="og:description" content="L'univers artistique de MTH : œuvres numériques et album Art Is Art.">
-<meta property="og:image" content="album/cover.jpg">
-<link rel="icon" href="logo.png">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-</head>
-<body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Art Is Art — la galerie 3D de MTH : 32 œuvres originales, l'album Art Is Art et le contact.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Art Is Art">
+<meta property="og:title" content="Art Is Art — MTH">
+<meta property="og:description" content="La galerie 3D de MTH : 32 œuvres originales, l'album Art Is Art et le contact.">
+<meta property="og:url" content="https://art-is-art.vercel.app/">
+<meta property="og:image" content="https://art-is-art.vercel.app/album/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://art-is-art.vercel.app/album/cover.jpg">
+<meta name="theme-color" content="#110d0b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Art Is Art">
+<meta name="application-name" content="Art Is Art">
+<style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#110d0b;color:#fff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head><body>
 <title>Art is Art</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2449,5 +2458,92 @@ function goToStop(k, instant) {
   sync();
 })();
 </script>
-</body>
-</html>
+
+<style>
+/* ---------- Application : installer le site sur l'écran d'accueil ---------- */
+.inst { position: fixed; z-index: 17; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  width: min(440px, calc(100% - 24px)); display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; padding: 14px; border-radius: 20px;
+  background: rgba(24,30,24,.97); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 24px 60px -20px rgba(0,0,0,.85); color: #fff; transition: opacity .4s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+.inst.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.inst[hidden] { display: none !important; }
+.inst img { width: 52px; height: 52px; border-radius: 12px; display: block; }
+.inst b { display: block; font-size: 15px; }
+.inst p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.75); }
+.inst .acts { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.inst button { border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; }
+.inst button.go { background: #fff; color: #142014; border-color: #fff; }
+.inst svg { width: 15px; height: 15px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; }
+body.mp-dock .inst { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.instlink { background: none; border: 0; padding: 0; margin-left: 6px; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.instlink[hidden] { display: none; }
+/* dans l'application installée : pas de barre du navigateur, on garde de l'air en haut */
+@media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
+</style>
+<div class="inst" id="inst" hidden role="dialog" aria-labelledby="instT">
+  <img src="/icons/icon-192.png" alt="">
+  <div><b id="instT"></b><p id="instP"></p></div>
+  <div class="acts"><button type="button" id="instNo"></button><button type="button" class="go" id="instGo"></button></div>
+</div>
+<script>
+(function () {
+  const EN = typeof LANG !== "undefined" && LANG === "en";
+  const T = EN ? { t: "Install the Art Is Art app", go: "Install", no: "Later", ok: "Got it", link: "Install the app",
+      android: "Full screen, an icon on your home screen, and it opens faster.",
+      ios: "Tap Share <svg viewBox='0 0 24 24'><path d='M12 3v12M7 8l5-5 5 5M5 12v8h14v-8'/></svg> then “Add to Home Screen”.",
+      social: "Open this page in Safari or Chrome (••• menu → Open in browser), then add it to your home screen." }
+    : { t: "Installer l'app Art Is Art", go: "Installer", no: "Plus tard", ok: "Compris", link: "Installer l'app",
+      android: "En plein écran, avec une icône sur ton écran d'accueil, et plus rapide à ouvrir.",
+      ios: "Touche Partager <svg viewBox='0 0 24 24'><path d='M12 3v12M7 8l5-5 5 5M5 12v8h14v-8'/></svg> puis « Sur l'écran d'accueil ».",
+      social: "Ouvre cette page dans Safari ou Chrome (menu ••• → Ouvrir dans le navigateur), puis ajoute-la à ton écran d'accueil." };
+  const ua = navigator.userAgent;
+  const standalone = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const social = /Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Twitter/i.test(ua);
+  const mobile = matchMedia("(pointer: coarse)").matches;
+  if (standalone) document.documentElement.classList.add("is-app");
+
+  // mise en mémoire : le site s'ouvre vite et les œuvres déjà vues restent disponibles sans réseau
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+  }
+
+  const box = document.getElementById("inst"), go = document.getElementById("instGo"), no = document.getElementById("instNo");
+  document.getElementById("instT").textContent = T.t;
+  let deferred = null, mode = null;
+  const footer = document.querySelector("footer");
+  const link = document.createElement("button"); link.type = "button"; link.className = "instlink"; link.textContent = T.link; link.hidden = true;
+  if (footer) { footer.append(" · "); footer.append(link); }
+  const seen = () => { try { return localStorage.getItem("aia-install-seen") === "1"; } catch (e) { return false; } };
+  const mark = () => { try { localStorage.setItem("aia-install-seen", "1"); } catch (e) {} };
+  function show(m) {
+    mode = m;
+    document.getElementById("instP").innerHTML = m === "android" ? T.android : m === "ios" ? T.ios : T.social;
+    go.textContent = m === "android" ? T.go : T.ok; no.hidden = m !== "android"; no.textContent = T.no;
+    box.hidden = false; requestAnimationFrame(() => box.classList.add("on"));
+  }
+  function hide() { box.classList.remove("on"); setTimeout(() => { box.hidden = true; }, 450); mark(); }
+  no.addEventListener("click", hide);
+  go.addEventListener("click", async () => {
+    if (mode === "android" && deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; }
+    hide();
+  });
+  const pick = () => deferred ? "android" : ios ? (social ? "social" : "ios") : social ? "social" : null;
+  link.addEventListener("click", () => { const m = pick(); if (m) show(m); });
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!standalone) link.hidden = false; });
+  addEventListener("appinstalled", () => { link.hidden = true; hide(); });
+  if (standalone) return;
+  if (ios || social) link.hidden = false;
+  // proposition automatique, une seule fois, sur téléphone, quand aucune autre fenêtre n'est ouverte
+  if (!mobile || seen()) return;
+  let tries = 0;
+  const t = setInterval(() => {
+    tries++;
+    const busy = [...document.querySelectorAll("#promo, .music, .panel, .index, .msheet, #thanks")].some(el => !el.hidden && el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden");
+    const m = pick();
+    if (m && !busy) { clearInterval(t); show(m); }
+    else if (tries > 40) clearInterval(t);
+  }, 3000);
+})();
+</script>
+
+</body></html>
