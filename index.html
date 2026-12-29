@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><script>(function(){try{var n=Date.now();if(n>=new Date("2027-07-05T00:00:00+02:00").getTime())location.replace("/chapitre-3/"+location.hash);else if(n>=new Date("2027-03-01T00:00:00+01:00").getTime())location.replace("/chapitre-2/"+location.hash);}catch(e){}})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><script>(function(){try{var n=Date.now();if(n>=new Date("2027-07-05T00:00:00+02:00").getTime()){try{sessionStorage.setItem("aia-chT","auto:3")}catch(e){}location.replace("/chapitre-3/"+location.hash)}else if(n>=new Date("2027-03-01T00:00:00+01:00").getTime()){try{sessionStorage.setItem("aia-chT","auto:2")}catch(e){}location.replace("/chapitre-2/"+location.hash)}}catch(e){}})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Art Is Art — la galerie 3D de MTH : 32 œuvres originales, l'album Art Is Art et le contact.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Art Is Art">
@@ -20,6 +20,63 @@
 <meta name="application-name" content="Art Is Art">
 <style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#110d0b;color:#fff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head><body>
+<script>window.AIA_CH=1;</script><style id="aiaChT">
+/* ===== Passage d'un chapitre à l'autre : un rideau de nuit, le numéro du chapitre, puis il s'ouvre ===== */
+#aiaChTr { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(120% 90% at 50% 50%, var(--ct-glow) 0%, transparent 62%), #04050b; transition: opacity .55s ease, visibility 0s linear .55s; }
+#aiaChTr.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s ease, visibility 0s; }
+#aiaChTr.open { clip-path: circle(0% at 50% 50%); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1); opacity: 1; visibility: visible; }
+#aiaChTr .in { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 0 24px; }
+#aiaChTr .num { display: flex; gap: clamp(14px, 2.4vw, 26px); height: clamp(80px, 15vw, 160px); filter: drop-shadow(0 0 18px var(--ct-a2)); opacity: 0; transform: scale(1.15);
+  transition: opacity .7s ease .1s, transform 1.1s cubic-bezier(.2,.7,.2,1) .1s; }
+#aiaChTr .lbl { font: 700 12px/1 system-ui, sans-serif; letter-spacing: .5em; text-transform: uppercase; color: var(--ct-a); opacity: 0; transform: translateY(8px); transition: all .6s ease .45s; padding-left: .5em; }
+#aiaChTr .ttl { font: 600 clamp(18px, 2.6vw, 28px)/1.2 system-ui, sans-serif; color: #fff; letter-spacing: .04em; opacity: 0; transform: translateY(10px); transition: all .7s ease .65s; }
+#aiaChTr .line { width: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--ct-a), #fff, var(--ct-b), transparent); transition: width 1s cubic-bezier(.3,.6,.2,1) .5s; }
+#aiaChTr .sub { font: 500 13px/1.4 system-ui, sans-serif; color: rgba(255,255,255,.6); opacity: 0; transition: opacity .6s ease .9s; }
+#aiaChTr .num i { display: block; width: clamp(12px, 2vw, 20px); height: 100%; border: 1.5px solid var(--ct-a); border-radius: 2px; box-shadow: inset 0 0 14px var(--ct-a2);
+  transform: scaleY(0); transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+#aiaChTr.show .num i { transform: none; } #aiaChTr.show .num i:nth-child(2) { transition-delay: .12s; } #aiaChTr.show .num i:nth-child(3) { transition-delay: .24s; }
+#aiaChTr.show .num { opacity: 1; transform: none; }
+#aiaChTr.show .lbl, #aiaChTr.show .ttl { opacity: 1; transform: none; }
+#aiaChTr.show .line { width: min(320px, 60vw); }
+#aiaChTr.show .sub { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #aiaChTr, #aiaChTr * { transition-duration: .01s !important; transition-delay: 0s !important; } }
+</style>
+<div id="aiaChTr" aria-hidden="true"><div class="in"><span class="lbl"></span><span class="num"></span><span class="line"></span><span class="ttl"></span><span class="sub"></span></div></div>
+<script>
+(function () {
+  var CH = { 1: { n: "I", t: "Art Is Art", a: "#e7c79a", b: "#7fae7a", g: "rgba(70,90,50,.55)" },
+             2: { n: "II", t: "끝없는 예술", a: "#f2e21c", b: "#ffffff", g: "rgba(120,110,20,.45)" },
+             3: { n: "III", t: "Frequency", a: "#ff8a3d", b: "#7fa4ff", g: "rgba(40,70,170,.55)" } };
+  var L = (function () { try { return localStorage.getItem("aia-lang") || ""; } catch (e) { return ""; } })() || ((navigator.language || "fr").slice(0, 2));
+  var TX = { fr: { c: "Chapitre", nw: "Nouveau chapitre" }, en: { c: "Chapter", nw: "A new chapter" }, ko: { c: "챕터", nw: "새로운 챕터" } }[L] || { c: "Chapitre", nw: "Nouveau chapitre" };
+  var el = document.getElementById("aiaChTr"), me = window.AIA_CH || 1;
+  function fill(n, sub) { var c = CH[n]; el.style.setProperty("--ct-a", c.a); el.style.setProperty("--ct-b", c.b); el.style.setProperty("--ct-a2", c.a + "88"); el.style.setProperty("--ct-glow", c.g);
+    el.querySelector(".lbl").textContent = TX.c; el.querySelector(".num").innerHTML = "<i></i>".repeat(n);   /* chiffre romain dessiné : I, II, III = 1, 2, 3 barres */ el.querySelector(".num").setAttribute("aria-label", c.n); el.querySelector(".ttl").textContent = c.t; el.querySelector(".sub").textContent = sub || ""; }
+  // ---- arrivée : on vient d'un autre chapitre (clic) ou l'accueil vient de basculer (date) ----
+  var flag = null; try { flag = sessionStorage.getItem("aia-chT"); sessionStorage.removeItem("aia-chT"); } catch (e) {}
+  var auto = false; try { auto = flag === "auto:" + me && !localStorage.getItem("aia-chT-seen-" + me); if (auto) localStorage.setItem("aia-chT-seen-" + me, "1"); } catch (e) {}
+  if (flag === "go:" + me || auto || location.hash === "#transition") {
+    fill(me, auto ? TX.nw : "");
+    el.style.transition = "none"; el.classList.add("on", "show"); void el.offsetWidth; el.style.transition = "";
+    setTimeout(function () { el.classList.add("open"); }, auto ? 2100 : 1300);
+    setTimeout(function () { el.classList.remove("on", "show", "open"); }, auto ? 3300 : 2500);
+  }
+  // ---- départ : un clic vers un autre chapitre ferme le rideau avant de partir ----
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var m = (a.getAttribute("href") || "").match(/^\/chapitre-([123])\//); if (!m) return;
+    var to = +m[1]; if (to === me) return;
+    e.preventDefault(); var href = a.getAttribute("href");
+    try { sessionStorage.setItem("aia-chT", "go:" + to); } catch (er) {}
+    fill(to, ""); el.classList.add("on"); requestAnimationFrame(function () { el.classList.add("show"); });
+    setTimeout(function () { location.href = href; }, 900);
+  }, true);
+  // retour arrière dans le navigateur : ne pas rester bloqué derrière le rideau
+  addEventListener("pageshow", function (ev) { if (ev.persisted) el.classList.remove("on", "show", "open"); });
+})();
+</script>
+
 <title>Art is Art</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
