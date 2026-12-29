@@ -4688,8 +4688,9 @@ body.fq-busy .fqtab { opacity: 0; pointer-events: none; transform: translateY(-6
   background: linear-gradient(180deg, #fff, #e6ece6 60%, #c9d6c6) !important; -webkit-mask: url("logo.png") left center / contain no-repeat; mask: url("logo.png") left center / contain no-repeat; }
 @media (max-width: 760px) { #mTitle { width: min(52vw, 220px); } .music .mhead { justify-items: start !important; text-align: left !important; } .music .minfo { justify-items: start !important; } .music .minfo .mactions, .music .minfo .mcount { justify-content: flex-start !important; } }
 /* bouton « Écouter les extraits » en blanc (demande de l'artiste) */
-.music .mbtn.main, .music .plat.smart { background: #fff !important; background-image: none !important; color: #0a0d1a !important; border-color: #fff !important; box-shadow: 0 10px 30px -10px rgba(0,0,0,.45), 0 0 24px rgba(255,255,255,.25) !important; }
-.music .mbtn.main svg, .music .plat.smart svg { fill: #0a0d1a !important; stroke: none; }
+.msheet .plat.smart, .music .mbtn.main, .music .plat.smart { background: #fff !important; background-image: none !important; color: #0a0d1a !important; border-color: #fff !important; box-shadow: 0 10px 30px -10px rgba(0,0,0,.45), 0 0 24px rgba(255,255,255,.25) !important; }
+.msheet .plat.smart *, .music .plat.smart * { color: #0a0d1a !important; }
+.msheet .plat.smart svg, .music .mbtn.main svg, .music .plat.smart svg { fill: #0a0d1a !important; stroke: none; }
 .ep-ko.r-fq { font-family: var(--neon) !important; font-weight: 800; text-transform: uppercase; letter-spacing: .55em; font-size: clamp(12px, 1.3vw, 15px) !important; color: #fff !important; margin-top: 2px; }
 .ep-ko.r-ep2 { font-family: var(--ko) !important; font-weight: 700; color: #f2e21c !important; letter-spacing: .04em; }
 @media (max-width: 760px) { .ep-title.ep-logo { width: min(52vw, 220px); } }
