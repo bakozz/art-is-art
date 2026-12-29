@@ -2942,7 +2942,7 @@ html:not(.fq-ok) body > #aiaIntro { visibility: visible !important; }
 (function () {
   const $ = id => document.getElementById(id), EN = typeof LANG !== "undefined" && LANG === "en";
   const CH1_URL = location.protocol.startsWith("http") && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname) ? "/chapitre-1/" : "https://claude.ai/artifact/WakCA2eKXWeBp69uqav7Hr";
-  const CH2_URL = location.protocol.startsWith("http") && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname) ? "/chapitre-2/" : "https://claude.ai/artifact/WCPqhezstSRNrHTpdbaw8u";
+  const CH2_URL = location.protocol.startsWith("http") && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname) ? "/chapitre-2/#apercu" : "https://claude.ai/artifact/WCPqhezstSRNrHTpdbaw8u";
   const reducedM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Entrée : 어서 오세요 en blanc, traînées arc-en-ciel qui sortent des deux côtés et bougent ---------- */
