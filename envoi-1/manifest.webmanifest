@@ -1,0 +1,20 @@
+{
+  "name": "Art Is Art — MTH",
+  "short_name": "Art Is Art",
+  "description": "La galerie 3D de MTH : 32 œuvres, l'album Art Is Art et le contact.",
+  "id": "/",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "any",
+  "background_color": "#110d0b",
+  "theme_color": "#110d0b",
+  "lang": "fr",
+  "categories": ["art", "music", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
