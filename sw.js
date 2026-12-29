@@ -1,5 +1,5 @@
 /* Art Is Art — fonctionnement en application : la page et les images restent en mémoire sur le téléphone. */
-const V = "aia-v6";
+const V = "aia-v14";
 const CORE = ["/", "/manifest.webmanifest", "/logo.png", "/icons/icon-192.png", "/album/cover-s.jpg", "/album/cover.jpg",
   "/rock.jpg", "/rock-bump.jpg", "/intro-poster.jpg", "/trees-0.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -12,8 +12,8 @@ self.addEventListener("fetch", e => {
   if (u.hostname.includes("formsubmit")) return;
   // la page : d'abord le réseau (pour avoir la dernière version), la copie gardée si hors ligne
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(k => k.put("/", c)); return res; })
-      .catch(() => caches.match("/")));
+    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(k => k.put(r, c)); return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match("/"))));
     return;
   }
   const same = u.origin === location.origin, lib = /cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(u.hostname);
